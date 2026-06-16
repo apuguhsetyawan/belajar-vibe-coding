@@ -1,35 +1,11 @@
-import { Elysia, t } from 'elysia';
-import { db } from './db/connection';
-import { users } from './db/schema';
+import { Elysia } from 'elysia';
+import { usersRoute } from './routes/users-route';
 
 const app = new Elysia()
   .get('/', () => {
     return { message: 'Welcome to Bun + Elysia + Drizzle + MySQL API!' };
   })
-  .get('/users', async () => {
-    try {
-      const allUsers = await db.select().from(users);
-      return { success: true, data: allUsers };
-    } catch (error: any) {
-      return { success: false, error: error.message };
-    }
-  })
-  .post('/users', async ({ body }) => {
-    try {
-      await db.insert(users).values({
-        name: body.name,
-        email: body.email,
-      });
-      return { success: true, message: 'User created successfully' };
-    } catch (error: any) {
-      return { success: false, error: error.message };
-    }
-  }, {
-    body: t.Object({
-      name: t.String(),
-      email: t.String(),
-    })
-  })
+  .use(usersRoute)
   .listen(process.env.PORT || 3000);
 
 console.log(
